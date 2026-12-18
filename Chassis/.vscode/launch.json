@@ -1,0 +1,48 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "stlinkgdbtarget",
+            "request": "launch",
+            "name": "STM32Cube: Launch ST-Link GDB Server",
+            "origin": "snippet",
+            "cwd": "${workspaceFolder}",
+            "preBuild": "${command:st-stm32-ide-debug-launch.build}",
+            "runEntry": "main",
+            "imagesAndSymbols": [
+                {
+                    "imageFileName": "${command:st-stm32-ide-debug-launch.get-projects-binary-from-context1}"
+                }
+            ]
+        },
+        {
+            "type": "cortex-debug",
+            "request": "launch",
+            "name": "Debug with OpenOCD",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/Debug/Wheeled-Legged-Robot.elf",
+            "servertype": "openocd",
+            "serverpath": "E:/openOCD/openocd-20260121/OpenOCD-20260121-0.12.0/bin/openocd.exe",
+            "configFiles": [
+                // "${workspaceFolder}/USER_Debug_Function/cmsis-dap.cfg"
+                    "interface/cmsis-dap.cfg",
+                    "target/stm32h7x.cfg" 
+            ],
+            "searchDir": [
+                "E:/openOCD/openocd-20260121/OpenOCD-20260121-0.12.0/share/openocd/scripts"
+            ],
+            "runToEntryPoint": "main",
+            "toolchainPrefix": "arm-none-eabi",
+            "liveWatch": {
+                "enabled": true,
+                "samplesPerSecond": 10
+            },
+            // "openOCDLaunchCommands": [
+            //     "set ::g_target_running 0",
+            //     "$_CHIPNAME.cpu0 configure -event resumed { set ::g_target_running 1; echo [DBG] Resumed }",
+            //     "$_CHIPNAME.cpu0 configure -event halted { set ::g_target_running 0; echo [DBG] Halted }",
+            //     "$_CHIPNAME.cpu0 configure -event gdb-detach { echo [DBG] Detach triggered, running=$::g_target_running; if {$::g_target_running} { resume } }"
+            // ]
+        }
+    ]
+}
