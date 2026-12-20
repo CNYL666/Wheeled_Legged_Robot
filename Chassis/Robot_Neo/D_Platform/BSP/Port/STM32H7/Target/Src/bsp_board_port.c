@@ -12,6 +12,7 @@
 #include "usart.h"
 #include "gpio.h"
 #include "bsp_board.h"
+#include "bsp_time.h"
 
 static void SystemClock_Config(void);
 
@@ -19,6 +20,7 @@ bsp_status_e Bsp_Board_Init(void)
 {
     HAL_Init();
     SystemClock_Config();
+    (void)Bsp_Time_Init();
 
     MX_GPIO_Init();
     MX_DMA_Init();

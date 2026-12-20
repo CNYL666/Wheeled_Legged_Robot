@@ -34,6 +34,9 @@ bsp_status_e Bsp_Stm32h7_DmaStart(const board_dma_channel_t *channel,
 /** 停止并清理指定 DMA 流（不触发回调） */
 bsp_status_e Bsp_Stm32h7_DmaStop(const board_dma_channel_t *channel);
 
+/** 读取 DMA 流剩余传输计数（NDT），用于空闲接收推算已收字节数 */
+uint16_t Bsp_Stm32h7_DmaGetRemaining(const board_dma_channel_t *channel);
+
 /** 由 CubeMX 生成的中断入口转发调用 */
 void Bsp_Stm32h7_DmaIrqHandler(DMA_TypeDef *dma, uint32_t stream);
 

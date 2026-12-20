@@ -66,7 +66,7 @@ static const app_task_desc_t s_app_task_table[] = {
 ## 层级与编码约束
 
 - 任务创建与周期调度只允许出现在 `A_APP/Tasks`，且统一通过 OSAL 接口（`Osal_Thread_*`、`Osal_Time_*` 等）完成。
-- 禁止在 `A_APP` 中包含 `FreeRTOS.h`、`cmsis_os2.h`、`stm32h7xx_hal*.h`、`stm32h7xx_ll_*.h` 或 `D_Platform/.../{Target,Vendor,Runtime}` 内部头文件。
+- 禁止在 `A_APP` 中包含 `FreeRTOS.h`、`cmsis_os2.h`、`stm32h7xx_hal*.h`、`stm32h7xx_ll_*.h` 或 `D_Platform/.../{Target,ThirdParty,Runtime}` 内部头文件。
 - 应用层只能调用下层公开接口（`B_RobotAL`、`C_Device`、`D_Platform/OSAL`、`D_Platform/BSP`、`E_Common`），禁止反向被下层包含。
 - 禁止在业务任务中直接操作寄存器、裸全局变量或未受保护的共享数据；跨任务数据交换走快照 + 指令语义，临界区统一使用 OSAL。
 - 业务任务应保持非阻塞主循环；周期任务使用 `Osal_Time_DelayUntilMs` 绝对节拍延时，避免周期漂移。

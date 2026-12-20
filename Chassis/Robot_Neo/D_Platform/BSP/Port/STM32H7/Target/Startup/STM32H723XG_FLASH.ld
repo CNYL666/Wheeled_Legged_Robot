@@ -230,6 +230,32 @@ SECTIONS
   PROVIDE( __bss_start = __tbss_start );
   PROVIDE( __bss_size = __bss_end - __bss_start );
 
+  /* ==================== 串口 DMA 可访问 RAM 区 ====================
+   * STM32H7 的 DMA1/DMA2 无法访问 DTCMRAM(0x20000000)，
+   * 所有 UART DMA 缓冲区必须放到 RAM_D1(0x24000000, AXI SRAM)。
+   * 每个串口设备各自声明独立的静态缓冲区，并用
+   * __attribute__((section(".ramD1_mem"), aligned(32))) 归入本区；
+   * 32 字节对齐对应 Cortex-M7 D-Cache line，便于后续 cache 维护 / MPU 配置。
+   * NOLOAD：该区不占 FLASH 副本，无需启动代码搬运或清零（由各驱动自行初始化）。
+   * 若启用 D-Cache，DMA 前后需做 SCB_Clean/InvalidateDCache_by_Addr 或用
+   * MPU 将本区配置为 non-cacheable。
+   */
+  .ramD1_mem (NOLOAD) : ALIGN(32)
+  {
+    . = ALIGN(32);
+    __ramD1_mem_start__ = .;
+    KEEP(*(.ramD1_mem))
+    KEEP(*(.ramD1_mem*))
+    . = ALIGN(32);
+    __ramD1_mem_end__ = .;
+  } > RAM_D1
+
+  /* 区边界/用量符号，供诊断与运行期校验 */
+  PROVIDE( __ramD1_mem_size  = __ramD1_mem_end__ - __ramD1_mem_start__ );
+  PROVIDE( __ramD1_mem_limit = ORIGIN(RAM_D1) + LENGTH(RAM_D1) );
+  ASSERT( __ramD1_mem_end__ <= ORIGIN(RAM_D1) + LENGTH(RAM_D1),
+          "UART DMA buffer region .ramD1_mem overflows RAM_D1" )
+
   /* User_heap_stack section, used to check that there is enough RAM left */
   ._user_heap_stack (NOLOAD) :
   {

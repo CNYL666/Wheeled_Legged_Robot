@@ -19,6 +19,11 @@ uint32_t Osal_Time_GetMs(void)
     return Osal_Time_TicksToMs(osKernelGetTickCount());
 }
 
+uint32_t Osal_Time_GetTickFreqHz(void)
+{
+    return (uint32_t)configTICK_RATE_HZ;
+}
+
 osal_status_e Osal_Time_DelayMs(uint32_t delay_ms)
 {
     TickType_t ticks;

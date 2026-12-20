@@ -23,9 +23,10 @@ Robot_Neo/
 ├── C_Device/                           # C 设备/协议驱动层
 │   ├── Actuator/                       # 电机协议驱动
 │   ├── Sensor/                         # 传感器驱动
-│   ├── Remote/                         # 遥控接收驱动
-│   ├── Bus/                            # CAN/RS485 等总线协议与路由
-│   └── Terminal/                       # 调试终端
+│   ├── Remote/                         # 遥控接收驱动（DBUS / SBUS，编译期互斥二选一）
+│   ├── Bus/                            # CAN/RS485 等总线协议与路由（CanRouter / RS485）
+│   ├── Terminal/                       # 调试终端
+│   └── Communication/                  # 云台-底盘通信端口
 ├── D_Platform/                         # D 平台抽象层（OSAL/BSP 两个平级子域）
 │   ├── OSAL/                           # OS 抽象域
 │   │   ├── Interface/                  # osal_* 公共接口（含 osal_kernel.h）
@@ -34,7 +35,7 @@ Robot_Neo/
 │   │   └── Port/FreeRTOS/              # OSAL 的 FreeRTOS/CMSIS-RTOS2 适配实现
 │   │       ├── osal_*_freertos.c/.h
 │   │       ├── Runtime/                # syscalls.c、sysmem.c
-│   │       └── Vendor/FreeRTOS/        # 原 Middlewares/Third_Party/FreeRTOS
+│   │       └── ThirdParty/FreeRTOS/    # 原 Middlewares/Third_Party/FreeRTOS
 │   └── BSP/                            # BSP 抽象域
 │       ├── Interface/                  # bsp_* 公共接口（含 bsp_board.h）
 │       ├── Board/                      # 引脚、外设实例、DMA/中断资源映射
@@ -46,7 +47,7 @@ Robot_Neo/
 │           │   ├── Inc/                # main.h、外设头、HAL 配置头
 │           │   ├── Src/                # 外设初始化、MSP、时基、系统、bsp_board_port.c
 │           │   └── Startup/            # startup_stm32h723xx.s、STM32H723XG_FLASH.ld
-│           └── Vendor/                 # 原 Drivers/STM32H7xx_HAL_Driver
+│           └── ThirdParty/             # 原 Drivers/STM32H7xx_HAL_Driver
 └── E_Common/                           # E 公共基础层（最底层）
     ├── Config/                         # 统一配置入口
     ├── Algorithm/                      # 通用纯算法（积分器/滤波/EKF 等）
@@ -66,7 +67,32 @@ Robot_Neo/
 | `D_Platform/BSP` | 板级资源与外设外设抽象，屏蔽具体 MCU/引脚/寄存器 | `bsp_gpio_*`、`bsp_can_*`、`bsp_uart_*`、`board_*` |
 | `E_Common` | 与硬件和 OS 无关的公共能力 | 纯数学算法、协议帧定义、配置、工具宏/错误码 |
 
-> `D_Platform` 是层名，只包含 `OSAL` 与 `BSP` 两个**平级抽象子域**，二者不是上下级关系。原 `Core/Drivers/Middlewares` 不是作为额外层，而是按职责拆分：硬件初始化/启动/链接脚本归入 `D_Platform/BSP/Port/STM32H7/Target`，FreeRTOS 与运行时归入 `D_Platform/OSAL/Port/FreeRTOS/{Vendor,Runtime}`，HAL 驱动归入 `D_Platform/BSP/Port/STM32H7/Vendor`，共享 CMSIS 头归入最底层 `E_Common/ThirdParty/CMSIS`，应用入口与任务初始化归入 `A_APP/Tasks`。上表层（`A_APP`、`B_RobotAL`、`C_Device`）只能调用 `D_Platform/OSAL` 与 `D_Platform/BSP` 的 Interface API，禁止直接包含或调用 `Target`、`Vendor`、`Runtime`、`ThirdParty` 中的内部头文件和 API。
+> `D_Platform` 是层名，只包含 `OSAL` 与 `BSP` 两个**平级抽象子域**，二者不是上下级关系。原 `Core/Drivers/Middlewares` 不是作为额外层，而是按职责拆分：硬件初始化/启动/链接脚本归入 `D_Platform/BSP/Port/STM32H7/Target`，FreeRTOS 与运行时归入 `D_Platform/OSAL/Port/FreeRTOS/{ThirdParty,Runtime}`，HAL 驱动归入 `D_Platform/BSP/Port/STM32H7/ThirdParty`，共享 CMSIS 头归入最底层 `E_Common/ThirdParty/CMSIS`，应用入口与任务初始化归入 `A_APP/Tasks`。上表层（`A_APP`、`B_RobotAL`、`C_Device`）只能调用 `D_Platform/OSAL` 与 `D_Platform/BSP` 的 Interface API，禁止直接包含或调用 `Target`、`Runtime`、`ThirdParty` 中的内部头文件和 API。
+
+### C_Robot_MOD 移植状态（适配 + 可编译，不实装）
+
+参考工程 `Z_Reference/Robot/C_Robot_MOD` 已按本文件分层规则完整移植；`Robot_IMU` 沿用此前已实装版本，未重复移植。移植后各模块落位与实装状态：
+
+| 模块 | 落位 | 状态 |
+|---|---|---|
+| 髋关节电机 HAL | `B_RobotAL/HipMotor/robot_hal_hip_motor.*` | 被动库，未实装 |
+| 轮毂电机 HAL | `B_RobotAL/WheelMotor/robot_hal_wheel_motor.*` | 被动库，未实装 |
+| 遥控器 HAL | `B_RobotAL/Remote/robot_hal_remote.*` | 被动库，未实装 |
+| 通信帧 HAL | `B_RobotAL/Communication/robot_hal_communication.*` | 被动库，未实装 |
+| CAN 路由 | `C_Device/Bus/CanRouter/can_router.*`、`can1_router.*`、`can2_router.*` | 被动库，未实装 |
+| RS485 驱动 | `C_Device/Bus/RS485/rs485_driver.*` | 被动库，未实装 |
+| DBUS / SBUS（互斥） | `C_Device/Remote/{DBUS, SBUS}/dbus.*`、`sbus.*` | 被动库，未实装；由 `USE_SBUS_OR_DBUS` 编译期二选一，未选中者为空翻译单元、无代码无符号 |
+| Terminal | `C_Device/Terminal/terminal.*` | 被动库，未实装 |
+| 两电机驱动 | `C_Device/Actuator/{DM8009P, Unitree8010}/*_driver.*` | 被动库，未实装 |
+| 通信端口 | `C_Device/Communication/communication_port.*` | 被动库，未实装 |
+| 5 个任务体 | `A_APP/Tasks/app_{dm8009p,unitree,remote,terminal,communication}_task.c` | **仅声明、未注册** |
+
+适配约定：
+- 原 `osThreadNew` / `osKernelGetState` 等线程创建一律移除，`*_Init()` 只建 OSAL 同步对象、注册 BSP 回调；周期体拆为 `*_PollOnce()` 由任务体调用。
+- 原 `osSemaphore*` / `osMutex*` / `osKernelLock*` / `taskENTER_CRITICAL` 改为 OSAL 信号量、互斥量与临界区；`HAL_UART_*` / `HAL_GPIO_*` / `fdcan.h` / `usart.h` 改为 BSP 接口。
+- 原跨层 `extern` 全局帧/容器/通道数组改为 B 层 `ReadAll`/`ReadSnapshot` 快照与 `Port_Update` 灌入 API。
+- 遥控方案**互斥、只能存在一个**：原 `app_sbus_task.c` / `app_dbus_task.c` 合并为单一 `app_remote_task.c`（`Remote_Task`）。`E_Common/Config/module_config.h` 的 `USE_SBUS_OR_DBUS`（0=SBUS，1=DBUS，非法值 `#error`）派生 `REMOTE_USE_SBUS` / `REMOTE_USE_DBUS`，同时控制任务体的驱动头包含/门限分支与 `sbus.c`、`dbus.c` 的实现包裹；未选中驱动编译为空翻译单元，最终 obj 中只存在一套 `Sbus_*` 或 `Dbus_*` 符号。两者共用 `BSP_UART_CH_0`（UART5）且 BSP UART 回调为单槽，故必须二选一。
+- 当前 `s_app_task_table` 仍只有 `ImuTask`；上述 5 个任务体在 `app_tasks.h` 声明但不注册、启动流程不调用其初始化。未来实装须由 `A_APP` 统一经 OSAL 注册。
 
 ## 3. 依赖与调用规则
 
@@ -116,7 +142,7 @@ Robot_Neo/
 
 ## 5. BSP 抽象规则（D_Platform/BSP）
 
-- 业务与平台适配代码中，只有 `D_Platform/BSP/Port/STM32H7`（含其 `Target/` 与 `Vendor/STM32H7xx_HAL_Driver/`）允许包含 `stm32h7xx_hal*.h`、`stm32h7xx_ll_*.h`；共享的 CMSIS 设备/核心头位于最底层 `E_Common/ThirdParty/CMSIS`，允许 OSAL/BSP Port 作为向下依赖包含，但上表层禁止包含。`Platform` 顶级目录已移除。
+- 业务与平台适配代码中，只有 `D_Platform/BSP/Port/STM32H7`（含其 `Target/` 与 `ThirdParty/STM32H7xx_HAL_Driver/`）允许包含 `stm32h7xx_hal*.h`、`stm32h7xx_ll_*.h`；共享的 CMSIS 设备/核心头位于最底层 `E_Common/ThirdParty/CMSIS`，允许 OSAL/BSP Port 作为向下依赖包含，但上表层禁止包含。`Platform` 顶级目录已移除。
 - 上层只使用 `bsp_*` 接口和逻辑通道 ID（例如 `BSP_CAN_CH_MOTOR`、`BSP_UART_CH_TERMINAL`），禁止直接操作 `GPIOx`、`GPIO_PIN_x`、寄存器或外设实例。
 - **板级资源映射集中在 `D_Platform/BSP/Board`**：
   - 引脚复用、上下拉、速度/电平配置
@@ -133,8 +159,8 @@ Robot_Neo/
   - `Core` 的应用入口与任务 → `A_APP/Tasks`（`main.c` 只调用 `Bsp_Board_Init`、`Osal_Kernel_Init`、`App_Tasks_Init`、`Osal_Kernel_Start`；`App_Tasks_Init` 只创建启动任务 `StartDefaultTask`，其余业务任务由 `StartDefaultTask` 按任务表统一创建后删除自身，详见 [A_APP/README.md](A_APP/README.md)）
   - `Core` 的 FreeRTOS 配置与运行时 → `D_Platform/OSAL/Config/FreeRTOSConfig.h`、`D_Platform/OSAL/Port/FreeRTOS/Runtime`
   - `Core` 的中断文件 → `D_Platform/BSP/Port/STM32H7/IRQ`（`stm32h7xx_it.c` 整体注释禁用，`stm32h7xx_it.h` 保留在 IRQ）
-  - `Middlewares` 的 FreeRTOS → `D_Platform/OSAL/Port/FreeRTOS/Vendor/FreeRTOS`
-  - `Drivers` 的 HAL/LL → `D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver`
+  - `Middlewares` 的 FreeRTOS → `D_Platform/OSAL/Port/FreeRTOS/ThirdParty/FreeRTOS`
+  - `Drivers` 的 HAL/LL → `D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver`
   - `Drivers` 的 CMSIS → `E_Common/ThirdParty/CMSIS`（共享第三方头文件依赖，仅允许向下引用）
 - 工程已脱离 `.ioc` 与 CubeMX 代码生成流程，平台初始化、外设配置、HAL/LL/FreeRTOS 源码均作为普通源码纳入版本管理；禁止再通过 CubeMX 重新生成覆盖 `Robot_Neo` 下的文件。
 - 顶层 `CMakeLists.txt` 的 `SCAN_AUTO_DIRS` 已启用业务层 `A_APP/B_RobotAL/C_Device/E_Common`，扫描宏自动排除 `/(Vendor|ThirdParty|Target|Runtime)/` 目录；`D_Platform` 全部源码与平台第三方/启动代码由 `cmake/stm32cubemx/CMakeLists.txt` 显式引用，禁止重复扫描整棵目录树。
@@ -198,6 +224,27 @@ Robot_Neo/
 - 初始化逻辑集中在显式 `Init()` 函数中，要求幂等、可重入检查（重复调用不重复创建资源），失败返回错误码。
 - 全局缓冲区大小由 `E_Common/Config` 宏或常量统一给出，禁止在模块内部散落裸数字。
 
+#### 串口 DMA 可访问 RAM 区与每设备独立缓冲
+
+STM32H7 的 DMA1/DMA2 **无法访问 DTCMRAM**（`0x20000000`，默认 `.data`/`.bss` 所在区），因此链接脚本 `Target/Startup/STM32H723XG_FLASH.ld` 显式定义输出段：
+
+```text
+.ramD1_mem (NOLOAD) : ALIGN(32) { ... } > RAM_D1   /* 0x24000000, 320K AXI SRAM */
+```
+
+并给出 `__ramD1_mem_start__`/`__ramD1_mem_end__`/`__ramD1_mem_size`/`__ramD1_mem_limit` 与 `ASSERT` 防止溢出；`KEEP()` 保证 `--gc-sections` 不回收。CubeMX 源工程 `Wheel_Leg_Robot_Chassis/STM32H723XG_FLASH.ld` 与本脚本保持同步。
+
+代码侧由 `D_Platform/BSP/Interface/bsp_uart.h` 的 `BSP_UART_DMA_BUFFER` 统一表达 `__attribute__((section(".ramD1_mem"), aligned(32)))`（32 字节 = D-Cache line），**每个串口设备各自声明独立的静态缓冲区**，禁止共享或留在普通 `.bss`：
+
+| 串口设备 | 通道 / 外设 | 独立静态缓冲 |
+|---|---|---|
+| SBUS 遥控 | `CH_0` / UART5 | `sbus.c: s_dma_buf[128]` |
+| DBUS 遥控 | `CH_0` / UART5 | `dbus.c: s_dma_buf[64]`（与 SBUS 编译期互斥） |
+| 调试终端 | `CH_2` / USART1 | `terminal.c: s_terminal_uart1`（含 `dma_rx_buf[128]`、`tx_print_buf[512]`） |
+| Unitree 轮毂电机（经 RS485） | `CH_4` / USART3 | `unitree_driver.c: s_tx_buf` / `s_rx_buf` |
+
+> 注：`communication_port.c` 与 `dm8009p_driver.c` 的 `s_tx_buf`/`s_rx_buf` 走 CAN Router，不经 UART DMA，故仍留在 `.bss`（DTCMRAM）。若启用 D-Cache，DMA 前后需 `SCB_Clean/InvalidateDCache_by_Addr` 或用 MPU 将本区配置为 non-cacheable。
+
 ## 7. 宏规则
 
 ### 7.1 集中管理与分类
@@ -258,5 +305,5 @@ Robot_Neo/
 - [ ] 宏命名带前缀、加括号、无通用名冲突
 - [ ] 模块初始化幂等，错误码有处理
 - [ ] 中断处理不阻塞、不直接调用上层 API
-- [ ] 平台外设/启动修改位于 `D_Platform/BSP/Port/STM32H7/Target`；FreeRTOS 配置/运行时位于 `D_Platform/OSAL/Config` 与 `D_Platform/OSAL/Port/FreeRTOS/Runtime`；第三方库位于 `D_Platform/.../Vendor` 与 `E_Common/ThirdParty/CMSIS`；未重新引入顶层 `Platform/` 目录
+- [ ] 平台外设/启动修改位于 `D_Platform/BSP/Port/STM32H7/Target`；FreeRTOS 配置/运行时位于 `D_Platform/OSAL/Config` 与 `D_Platform/OSAL/Port/FreeRTOS/Runtime`；第三方库位于 `D_Platform/BSP/Port/STM32H7/ThirdParty`、`D_Platform/OSAL/Port/FreeRTOS/ThirdParty` 与 `E_Common/ThirdParty/CMSIS`；未重新引入顶层 `Platform/` 目录
 - [ ] 新增/使能 NVIC 中断时已在 `D_Platform/BSP/Port/STM32H7/IRQ/bsp_irq_port.c` 补充对应 `*_IRQHandler`，并确认 `stm32h7xx_it.c` 保持禁用且未加入编译

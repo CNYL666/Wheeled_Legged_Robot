@@ -63,3 +63,11 @@ osal_status_e Osal_Semaphore_ReleaseFromIsr(osal_semaphore_t semaphore)
     return Osal_Port_StatusFromCmsis(
         osSemaphoreRelease((osSemaphoreId_t)semaphore));
 }
+
+uint32_t Osal_Semaphore_GetCount(osal_semaphore_t semaphore)
+{
+    if (semaphore == NULL) {
+        return 0u;
+    }
+    return osSemaphoreGetCount((osSemaphoreId_t)semaphore);
+}

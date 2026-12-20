@@ -42,3 +42,19 @@ osal_status_e Osal_Thread_Delete(osal_thread_t thread)
     }
     return Osal_Port_StatusFromCmsis(osThreadTerminate((osThreadId_t)thread));
 }
+
+osal_status_e Osal_Thread_Suspend(osal_thread_t thread)
+{
+    if (thread == NULL) {
+        return OSAL_INVALID_PARAM;
+    }
+    return Osal_Port_StatusFromCmsis(osThreadSuspend((osThreadId_t)thread));
+}
+
+osal_status_e Osal_Thread_Resume(osal_thread_t thread)
+{
+    if (thread == NULL) {
+        return OSAL_INVALID_PARAM;
+    }
+    return Osal_Port_StatusFromCmsis(osThreadResume((osThreadId_t)thread));
+}

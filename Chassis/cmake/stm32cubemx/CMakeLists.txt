@@ -18,11 +18,11 @@ set(MX_Include_Dirs
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Interface
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Config
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Inc
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Inc/Legacy
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/Vendor/FreeRTOS/Source/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/Vendor/FreeRTOS/Source/CMSIS_RTOS_V2
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/Vendor/FreeRTOS/Source/portable/GCC/ARM_CM4F
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Inc
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Inc/Legacy
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/ThirdParty/FreeRTOS/Source/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/ThirdParty/FreeRTOS/Source/CMSIS_RTOS_V2
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/ThirdParty/FreeRTOS/Source/portable/GCC/ARM_CM4F
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/E_Common/ThirdParty/CMSIS/RTOS2/Include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/E_Common/ThirdParty/CMSIS/Device/ST/STM32H7xx/Include
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/E_Common/ThirdParty/CMSIS/Include
@@ -55,6 +55,7 @@ set(MX_Application_Src
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/bsp_uart_port.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/bsp_spi_port.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/bsp_pwm_port.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/bsp_time_port.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/bsp_stm32h7_dma.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/IRQ/bsp_irq_port.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Target/Startup/startup_stm32h723xx.s
@@ -63,48 +64,48 @@ set(MX_Application_Src
 # STM32 HAL/LL Drivers（第三方平台库）
 set(STM32_Drivers_Src
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Target/Src/system_stm32h7xx.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_ll_exti.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_tim.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_tim_ex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_ll_gpio.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_ll_rcc.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_ll_utils.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_rcc.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_rcc_ex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_flash.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_flash_ex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_gpio.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_hsem.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_dma.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_dma_ex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_mdma.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_pwr.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_pwr_ex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_cortex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_i2c.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_i2c_ex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_exti.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_ll_dma.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_fdcan.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_ll_spi.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_ll_tim.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/Vendor/STM32H7xx_HAL_Driver/Src/stm32h7xx_ll_usart.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_ll_exti.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_tim.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_tim_ex.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_ll_gpio.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_ll_rcc.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_ll_utils.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_rcc.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_rcc_ex.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_flash.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_flash_ex.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_gpio.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_hsem.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_dma.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_dma_ex.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_mdma.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_pwr.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_pwr_ex.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_cortex.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_i2c.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_i2c_ex.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_exti.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_ll_dma.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_fdcan.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_ll_spi.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_ll_tim.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/BSP/Port/STM32H7/ThirdParty/STM32H7xx_HAL_Driver/Src/stm32h7xx_ll_usart.c
 )
 
 # FreeRTOS（OSAL 的第三方实现）
 set(FreeRTOS_Src
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/Vendor/FreeRTOS/Source/portable/Common/mpu_wrappers_v2.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/Vendor/FreeRTOS/Source/croutine.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/Vendor/FreeRTOS/Source/event_groups.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/Vendor/FreeRTOS/Source/list.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/Vendor/FreeRTOS/Source/queue.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/Vendor/FreeRTOS/Source/stream_buffer.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/Vendor/FreeRTOS/Source/tasks.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/Vendor/FreeRTOS/Source/timers.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/Vendor/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/Vendor/FreeRTOS/Source/portable/MemMang/heap_4.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/Vendor/FreeRTOS/Source/portable/GCC/ARM_CM4F/port.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/ThirdParty/FreeRTOS/Source/portable/Common/mpu_wrappers_v2.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/ThirdParty/FreeRTOS/Source/croutine.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/ThirdParty/FreeRTOS/Source/event_groups.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/ThirdParty/FreeRTOS/Source/list.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/ThirdParty/FreeRTOS/Source/queue.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/ThirdParty/FreeRTOS/Source/stream_buffer.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/ThirdParty/FreeRTOS/Source/tasks.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/ThirdParty/FreeRTOS/Source/timers.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/ThirdParty/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/ThirdParty/FreeRTOS/Source/portable/MemMang/heap_4.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Robot_Neo/D_Platform/OSAL/Port/FreeRTOS/ThirdParty/FreeRTOS/Source/portable/GCC/ARM_CM4F/port.c
 )
 
 # Link directories setup

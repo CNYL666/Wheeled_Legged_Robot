@@ -10,6 +10,7 @@
 #include "app_tasks.h"
 #include "osal_thread.h"
 #include "osal_time.h"
+#include "imu_config.h"
 
 /*==================== 启动任务参数 ====================*/
 #define APP_BOOTSTRAP_TASK_NAME             "defaultTask"
@@ -30,12 +31,11 @@ typedef struct {
 
 /*
  * 后续业务任务登记表：按创建顺序排列，以哨兵项终止。
- * TODO: 业务任务实现完成后在此登记，例如：
- *   { "ChassisTask", 1024u * 4u, OSAL_PRIORITY_HIGH, Chassis_Task, NULL },
- *   { "CommTask",    512u * 4u,  OSAL_PRIORITY_NORMAL, Comm_Task, NULL },
+ * 任务栈/优先级参数集中在 E_Common/Config 或本文件的具名宏中。
  * 注意：哨兵项必须保持在数组末尾，其 name/entry 均为 NULL。
  */
 static const app_task_desc_t s_app_task_table[] = {
+    { "ImuTask", IMU_TASK_STACK_BYTES, OSAL_PRIORITY_REALTIME, Imu_Task, NULL },
     { NULL, 0u, OSAL_PRIORITY_NORMAL, NULL, NULL }
 };
 

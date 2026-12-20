@@ -29,6 +29,9 @@ osal_status_e Osal_Semaphore_Release(osal_semaphore_t semaphore);
 /** 中断上下文安全释放 */
 osal_status_e Osal_Semaphore_ReleaseFromIsr(osal_semaphore_t semaphore);
 
+/** 获取当前计数（用于清理残留 token；无效句柄返回 0） */
+uint32_t Osal_Semaphore_GetCount(osal_semaphore_t semaphore);
+
 #ifdef __cplusplus
 }
 #endif

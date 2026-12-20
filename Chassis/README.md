@@ -12,6 +12,7 @@
 | 系统 | FreeRTOS（CMSIS-RTOS2 接口），HAL 时基使用 TIM7 |
 | 构建 | CMake ≥ 3.22 + Ninja + `arm-none-eabi-gcc`（需加入 PATH） |
 | 链接脚本 | `Robot_Neo/D_Platform/BSP/Port/STM32H7/Target/Startup/STM32H723XG_FLASH.ld` |
+| 串口 DMA 区 | 链接脚本显式定义 `.ramD1_mem` → `RAM_D1`（`0x24000000`，320K AXI SRAM，DMA1/DMA2 可访问）；每个串口设备各自独立静态缓冲，详见 `Robot_Neo/README.md` §6.3 |
 | 调试/烧录 | OpenOCD + CMSIS-DAP（SWD） |
 | 语言标准 | C11，启用 `-u_printf_float` 支持浮点格式化 |
 
@@ -39,11 +40,11 @@ Chassis/
 
 | 层 | 职责 | 当前状态 |
 | --- | --- | --- |
-| `A_APP` | 应用入口、任务调度、控制策略、状态机 | 入口与启动任务已实现；`Control/`、`Algorithm/` 占位 |
-| `B_RobotAL` | 机器人功能抽象（髋/轮电机、姿态、遥控、通信） | 目录占位（`.gitkeep`） |
-| `C_Device` | 设备/协议驱动（DM8009P、Unitree8010、BMI088、SBUS/DBUS、CAN Router、RS485、Terminal） | 目录占位（`.gitkeep`） |
-| `D_Platform` | 平台抽象：`OSAL`（接口 + FreeRTOS 适配）与 `BSP`（接口 + STM32H7 适配）平级 | 已实现：OSAL 全套接口、BSP GPIO/CAN/UART/SPI/PWM/DMA、板级映射、中断入口 |
-| `E_Common` | 公共基础：配置、纯算法、协议、工具、CMSIS 共享头 | 目录占位（`.gitkeep`） |
+| `A_APP` | 应用入口、任务调度、控制策略、状态机 | 入口与启动任务已实现；`C_Robot_MOD` 移植的 5 个任务体（含 SBUS/DBUS 合并后的单一 `Remote_Task`）已适配但**未注册/未实装**；`Control/`、`Algorithm/` 占位 |
+| `B_RobotAL` | 机器人功能抽象（髋/轮电机、姿态、遥控、通信） | 姿态 HAL 已实装（INS 解算 + OSAL 临界区快照）；髋/轮电机、遥控、通信 4 组 HAL 已适配为被动库（未实装） |
+| `C_Device` | 设备/协议驱动（DM8009P、Unitree8010、BMI088、SBUS/DBUS、CAN Router、RS485、Terminal、云台通信） | BMI088 SPI 驱动已实装；其余协议层、CAN Router、RS485、SBUS/DBUS、Terminal、通信端口与两电机驱动均已适配为被动库（未实装） |
+| `D_Platform` | 平台抽象：`OSAL`（接口 + FreeRTOS 适配）与 `BSP`（接口 + STM32H7 适配）平级 | 已实现：OSAL 全套接口（含内核状态/ISR 判断/信号量计数）、BSP GPIO/CAN/UART/SPI/PWM/DMA/DWT 微秒时基（含 UART 空闲帧接收与 DMA 剩余计数）、板级映射、中断入口 |
+| `E_Common` | 公共基础：配置、纯算法、协议、工具、CMSIS 共享头 | IMU 配置与 Kalman / Quaternion EKF / Mahony / 矩阵 / 单通道 Kalman 算法、`module_config`、环形缓冲工具、64B 云台通信帧协议均已实现 |
 
 > 完整的分层规则、依赖约束、OSAL/BSP 规范、全局变量与宏规则、启动/中断链路，见 **[Robot_Neo/README.md](Robot_Neo/README.md)**；新增业务任务流程见 **[Robot_Neo/A_APP/README.md](Robot_Neo/A_APP/README.md)**。
 
@@ -103,7 +104,11 @@ startup_stm32h723xx.s:Reset_Handler
           → StartDefaultTask 按 s_app_task_table 创建全部业务任务，成功后删除自身
 ```
 
-业务任务目前尚未在 `s_app_task_table` 中登记，新增方法见 `Robot_Neo/A_APP/README.md`。
+业务任务 `ImuTask`（1 kHz，BMI088 采集 + 姿态解算）是**当前唯一**在 `s_app_task_table` 中登记的任务；新增其他任务的方法见 `Robot_Neo/A_APP/README.md`。
+
+> **C_Robot_MOD 移植状态（适配 + 可编译，不实装）**：参考工程 `Z_Reference/Robot/C_Robot_MOD` 已按 A/B/C/E 分层移植完毕，`Robot_IMU` 保持此前已实装状态不重复移植。移植进来的 DM8009P / Unitree / Remote / Terminal / 云台通信 5 个任务体位于 `A_APP/Tasks/app_*_task.c`，**仅在 `app_tasks.h` 声明、未加入 `s_app_task_table`、启动流程不调用其 Init**；对应驱动均为被动库（`*_Init` 只建同步对象/注册回调，`*_PollOnce` 由任务体周期调用），不含任何线程创建。未来实装时需由 `A_APP` 统一经 OSAL 注册并补齐初始化调用。
+>
+> 遥控方案为**编译期互斥二选一**：`E_Common/Config/module_config.h` 的 `USE_SBUS_OR_DBUS`（0=SBUS，1=DBUS）同时决定单一 `Remote_Task` 的任务分支与 `C_Device/Remote/{SBUS,DBUS}` 驱动的编译，未选中的驱动为空翻译单元、不产生任何代码与符号，因此两种遥控方案**不可能同时存在**；非法取值由 `#error` 直接拦下。两者共用 `BSP_UART_CH_0`（UART5）且 BSP UART 回调为单槽注册，故必须互斥。
 
 ## 编码约定速览
 

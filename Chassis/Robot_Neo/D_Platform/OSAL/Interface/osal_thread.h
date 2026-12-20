@@ -34,6 +34,16 @@ osal_status_e Osal_Thread_Create(const osal_thread_config_t *config,
  */
 osal_status_e Osal_Thread_Delete(osal_thread_t thread);
 
+/**
+ * @brief 挂起线程（保留资源，暂停调度）
+ */
+osal_status_e Osal_Thread_Suspend(osal_thread_t thread);
+
+/**
+ * @brief 恢复被挂起的线程
+ */
+osal_status_e Osal_Thread_Resume(osal_thread_t thread);
+
 #ifdef __cplusplus
 }
 #endif

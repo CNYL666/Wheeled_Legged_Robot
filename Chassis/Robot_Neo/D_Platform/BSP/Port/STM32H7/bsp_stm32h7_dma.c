@@ -184,6 +184,23 @@ bsp_status_e Bsp_Stm32h7_DmaStop(const board_dma_channel_t *channel)
     return BSP_OK;
 }
 
+uint16_t Bsp_Stm32h7_DmaGetRemaining(const board_dma_channel_t *channel)
+{
+    DMA_TypeDef *dma;
+
+    if ((channel == NULL) || (channel->dma_instance == 0u) ||
+        (channel->stream >= BSP_DMA_STREAM_NUM)) {
+        return 0u;
+    }
+
+    dma = Bsp_Dma_GetController(channel->dma_instance);
+    if (dma == NULL) {
+        return 0u;
+    }
+
+    return (uint16_t)LL_DMA_GetDataLength(dma, channel->stream);
+}
+
 void Bsp_Stm32h7_DmaIrqHandler(DMA_TypeDef *dma, uint32_t stream)
 {
     bsp_dma_slot_t *slot;
